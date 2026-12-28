@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 640" font-family="-apple-system,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif"><rect width="1200" height="640" rx="18" fill="#0d0e11"/>
+<circle cx="940" cy="210" r="118" fill="none" stroke="#22262d" stroke-width="42"/>
+<circle cx="963.0" cy="94.3" r="17" fill="#ffb866" opacity=".16"/><rect x="954.0" y="85.3" width="18" height="18" rx="4" fill="#ffd9a6"/>
+<circle cx="1005.6" cy="111.9" r="17" fill="#ffb866" opacity=".16"/><rect x="996.6" y="102.9" width="18" height="18" rx="4" fill="#ffd9a6"/>
+<circle cx="1038.1" cy="144.4" r="17" fill="#ffb866" opacity=".16"/><rect x="1029.1" y="135.4" width="18" height="18" rx="4" fill="#ffd9a6"/>
+<circle cx="1055.7" cy="187.0" r="17" fill="#ffb866" opacity=".16"/><rect x="1046.7" y="178.0" width="18" height="18" rx="4" fill="#ffd9a6"/>
+<circle cx="1055.7" cy="233.0" r="17" fill="#ffb866" opacity=".16"/><rect x="1046.7" y="224.0" width="18" height="18" rx="4" fill="#ffd9a6"/>
+<circle cx="1038.1" cy="275.6" r="17" fill="#ffb866" opacity=".16"/><rect x="1029.1" y="266.6" width="18" height="18" rx="4" fill="#ffd9a6"/>
+<circle cx="1005.6" cy="308.1" r="17" fill="#ffb866" opacity=".16"/><rect x="996.6" y="299.1" width="18" height="18" rx="4" fill="#ffd9a6"/>
+<circle cx="963.0" cy="325.7" r="17" fill="#ffb866" opacity=".16"/><rect x="954.0" y="316.7" width="18" height="18" rx="4" fill="#ffd9a6"/>
+<circle cx="917.0" cy="325.7" r="17" fill="#ffb866" opacity=".16"/><rect x="908.0" y="316.7" width="18" height="18" rx="4" fill="#ffd9a6"/>
+<circle cx="874.4" cy="308.1" r="17" fill="#ffb866" opacity=".16"/><rect x="865.4" y="299.1" width="18" height="18" rx="4" fill="#ffd9a6"/>
+<circle cx="841.9" cy="275.6" r="17" fill="#ffb866" opacity=".16"/><rect x="832.9" y="266.6" width="18" height="18" rx="4" fill="#ffd9a6"/>
+<circle cx="824.3" cy="233.0" r="17" fill="#ffb866" opacity=".16"/><rect x="815.3" y="224.0" width="18" height="18" rx="4" fill="#ffd9a6"/>
+<circle cx="824.3" cy="187.0" r="17" fill="#ffb866" opacity=".16"/><rect x="815.3" y="178.0" width="18" height="18" rx="4" fill="#ffd9a6"/>
+<circle cx="841.9" cy="144.4" r="17" fill="#ffb866" opacity=".16"/><rect x="832.9" y="135.4" width="18" height="18" rx="4" fill="#ffd9a6"/>
+<circle cx="874.4" cy="111.9" r="17" fill="#ffb866" opacity=".16"/><rect x="865.4" y="102.9" width="18" height="18" rx="4" fill="#ffd9a6"/>
+<circle cx="917.0" cy="94.3" r="17" fill="#ffb866" opacity=".16"/><rect x="908.0" y="85.3" width="18" height="18" rx="4" fill="#ffd9a6"/>
+<text x="940" y="206" font-size="20" fill="#e9e4dc" text-anchor="middle" font-weight="600">WS2812 灯环</text>
+<text x="940" y="234" font-size="16" fill="#969ca6" text-anchor="middle" font-weight="400">16 颗 · 5V</text>
+<path d="M370 170 H560 V150 H690" fill="none" stroke="#0d0e11" stroke-width="11"/><path d="M370 170 H560 V150 H690" fill="none" stroke="#ff5b4d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M370 230 H600 V210 H690" fill="none" stroke="#0d0e11" stroke-width="11"/><path d="M370 230 H600 V210 H690" fill="none" stroke="#9aa1ab" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M370 290 H640 V270 H690" fill="none" stroke="#0d0e11" stroke-width="11"/><path d="M370 290 H640 V270 H690" fill="none" stroke="#ffc53d" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M370 350 H520 V500 H610" fill="none" stroke="#0d0e11" stroke-width="11"/><path d="M370 350 H520 V500 H610" fill="none" stroke="#e2475b" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M370 410 H460 V590 H900 V500 H930" fill="none" stroke="#0d0e11" stroke-width="11"/><path d="M370 410 H460 V590 H900 V500 H930" fill="none" stroke="#cfd6df" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M600 230 V430 H1130 V500 H1110" fill="none" stroke="#0d0e11" stroke-width="11"/><path d="M600 230 V430 H1130 V500 H1110" fill="none" stroke="#9aa1ab" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M790 430 V500 H770" fill="none" stroke="#0d0e11" stroke-width="11"/><path d="M790 430 V500 H770" fill="none" stroke="#9aa1ab" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="600" cy="230" r="8" fill="#9aa1ab"/>
+<circle cx="790" cy="430" r="8" fill="#9aa1ab"/>
+<path d="M740 150 H815" stroke="#3a4049" stroke-width="3"/><rect x="684" y="133" width="64" height="34" rx="7" fill="#2a2f37"/>
+<text x="716" y="156" font-size="16" fill="#e9e4dc" text-anchor="middle" font-weight="600">5V</text>
+<path d="M740 210 H801" stroke="#3a4049" stroke-width="3"/><rect x="684" y="193" width="64" height="34" rx="7" fill="#2a2f37"/>
+<text x="716" y="216" font-size="16" fill="#e9e4dc" text-anchor="middle" font-weight="600">GND</text>
+<path d="M740 270 H815" stroke="#3a4049" stroke-width="3"/><rect x="684" y="253" width="64" height="34" rx="7" fill="#2a2f37"/>
+<text x="716" y="276" font-size="16" fill="#e9e4dc" text-anchor="middle" font-weight="600">DIN</text>
+<rect x="80" y="90" width="250" height="390" rx="16" fill="#171a20" stroke="#343a44" stroke-width="2"/><rect x="104" y="150" width="150" height="150" rx="8" fill="#000" stroke="#2b3038"/><circle cx="179" cy="225" r="38" fill="none" stroke="#ffb866" stroke-width="5"/><rect x="150" y="466" width="110" height="26" rx="8" fill="#a9afb8"/>
+<text x="104" y="132" font-size="16.5" fill="#e9e4dc" text-anchor="start" font-weight="600">微雪 ESP32-C6-LCD-1.3</text>
+<text x="205" y="520" font-size="15" fill="#969ca6" text-anchor="middle" font-weight="400">USB-C，供电和传数据</text>
+<rect x="284" y="151" width="86" height="38" rx="8" fill="#262b33" stroke="#ff5b4d" stroke-width="2"/>
+<text x="327" y="176" font-size="17" fill="#e9e4dc" text-anchor="middle" font-weight="600">5V</text>
+<rect x="284" y="211" width="86" height="38" rx="8" fill="#262b33" stroke="#9aa1ab" stroke-width="2"/>
+<text x="327" y="236" font-size="17" fill="#e9e4dc" text-anchor="middle" font-weight="600">GND</text>
+<rect x="284" y="271" width="86" height="38" rx="8" fill="#262b33" stroke="#ffc53d" stroke-width="2"/>
+<text x="327" y="296" font-size="17" fill="#e9e4dc" text-anchor="middle" font-weight="600">GP1</text>
+<rect x="284" y="331" width="86" height="38" rx="8" fill="#262b33" stroke="#e2475b" stroke-width="2"/>
+<text x="327" y="356" font-size="17" fill="#e9e4dc" text-anchor="middle" font-weight="600">GP2</text>
+<rect x="284" y="391" width="86" height="38" rx="8" fill="#262b33" stroke="#cfd6df" stroke-width="2"/>
+<text x="327" y="416" font-size="17" fill="#e9e4dc" text-anchor="middle" font-weight="600">GP3</text>
+<rect x="610" y="462" width="160" height="76" rx="12" fill="#8e1524"/><rect x="624" y="470" width="132" height="52" rx="9" fill="#c9283c"/>
+<text x="690" y="503" font-size="17" fill="#fff" text-anchor="middle" font-weight="600">红键 · 左轴</text>
+<rect x="930" y="462" width="180" height="76" rx="12" fill="#9aa2ad"/><rect x="944" y="470" width="152" height="52" rx="9" fill="#dfe4ea"/>
+<text x="1020" y="503" font-size="17" fill="#1a1d22" text-anchor="middle" font-weight="600">银键 · 右轴</text>
+<text x="80" y="56" font-size="24" fill="#e9e4dc" text-anchor="start" font-weight="600">接线图</text>
+<text x="170" y="55" font-size="15" fill="#969ca6" text-anchor="start" font-weight="400">三根地线先并成一根，再接 GND。引脚位置是示意，以板子上印的字为准。</text>
+</svg>
