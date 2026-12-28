@@ -1,0 +1,13 @@
+partdown 3
+part "分光棱镜" {
+  material "Glass" (density: 0.0025 g/mm3)
+  color "#cfe9ee"
+  bought
+  designation "25.4 mm 分光棱镜"
+  use body = part("body.part")
+  let a = body.cube
+  sketch plan on xy(31.3 mm) { cube = rect(a, a, center: [0, body.cube_y]) }
+  cube = extrude(plan, a)
+  edges_soft = chamfer(edges(cube, vertical), 0.3 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

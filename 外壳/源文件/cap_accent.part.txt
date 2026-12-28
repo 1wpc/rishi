@@ -1,0 +1,21 @@
+partdown 3
+part "强调色键帽" {
+  material "PBT" (density: 0.0013 g/mm3)
+  color "#ff6a3d"
+  bought
+  designation "1u 键帽，原厂高度，橙色"
+  param size: length = 18.1 mm in 17.5..18.3 mm "键帽边长"
+  // 原点与轴体相同
+  sketch foot on xy(5.6 mm) { a = rect(size, size, corner: 1.5 mm) }
+  sketch crown on xy(13.2 mm) { a = rect(13 mm, 13.4 mm, center: [0, 0.6 mm], corner: 2.5 mm) }
+  cap = loft([foot, crown])
+  sketch under on xy(4 mm) { a = rect(size - 2.6 mm, size - 2.6 mm, corner: 1 mm) }
+  sketch under_top on xy(11.4 mm) { a = rect(10.8 mm, 11.2 mm, center: [0, 0.4 mm], corner: 1 mm) }
+  hollow = cut(loft: [under, under_top])
+  soft = fillet(edges(cap.end, cap.sides), 0.8 mm)
+  // 与轴心相连的十字座
+  sketch post_plan on xy(5.6 mm) { post = circle(d: 5.5 mm) }
+  post = extrude(post_plan, 6.2 mm)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

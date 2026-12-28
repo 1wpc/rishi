@@ -1,0 +1,22 @@
+partdown 3
+part "机械轴" {
+  material "PA66" (density: 0.0012 g/mm3)
+  color "#3b3f47"
+  bought
+  designation "MX 脚位机械轴（线性或段落均可）"
+  // 原点在安装板上表面，z 朝键帽
+  sketch top on xy { flange = rect(15.6 mm, 15.6 mm, corner: 1 mm) }
+  flange = extrude(top, 1 mm)
+  sketch low on xy(1 mm) { a = rect(14.6 mm, 14.6 mm, corner: 1 mm) }
+  sketch high on xy(6.6 mm) { a = rect(10.6 mm, 10.6 mm, corner: 1 mm) }
+  dome = loft([low, high])
+  sketch lower_plan on xy { body = rect(13.95 mm, 13.95 mm) }
+  lower = extrude(lower_plan, 5 mm, down: true)
+  // 轴心随键帽一起运动，所以画在键帽里，这里只留出它的通道
+  sketch stem_plan on xy(6.6 mm) { s = circle(d: 6.4 mm) }
+  stem_way = cut(stem_plan, depth: 5.2 mm)
+  sketch pins_plan on xy(-4.9 mm) { p = repeat(circle(d: 1.5 mm), at: [[-3.81 mm, 2.54 mm], [2.54 mm, 5.08 mm]])
+    c = circle(d: 4 mm) }
+  pins = extrude(pins_plan, 3.4 mm, down: true)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

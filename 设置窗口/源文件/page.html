@@ -1,0 +1,176 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><title>日蚀设置窗口界面稿</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--desk:#d9dadc;--win:#f6f6f5;--ink:#17181a;--soft:#62656b;--line:#dcdcda;--fill:#e9e9e7;--on:#17181a;--knob:#fff;--edge:#0002}
+:root[data-t=dark]{color-scheme:dark;--desk:#25282c;--win:#191b1e;--ink:#f1eee9;--soft:#a3a6ac;--line:#3a3e44;--fill:#282b30;--on:#efe9df;--knob:#17181a;--edge:#fff2}:root[data-t=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%;background:var(--desk);color:var(--ink);font:14px/1.5 -apple-system,"PingFang SC","Hiragino Sans GB","Noto Sans SC",sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+:focus-visible{outline:2px solid #5b9dff;outline-offset:2px}
+#mbar{height:34px;display:flex;justify-content:flex-end;align-items:center;padding:0 18px;position:relative;z-index:5}
+#mico{display:flex;align-items:center;gap:7px;height:26px;padding:0 9px;border-radius:6px}#mico:hover,#mico[aria-expanded=true]{background:var(--edge)}
+#mico i{width:15px;height:15px;border-radius:50%;border:2px solid currentColor;border-bottom-color:transparent}
+#menu{position:absolute;right:18px;top:33px;width:264px;background:var(--win);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 14px 40px #0005}
+#menu[hidden]{display:none}#menu p{margin:0;padding:6px 10px;display:flex;justify-content:space-between}#menu button{display:block;width:100%;text-align:left;padding:7px 10px;border-radius:7px}#menu button:hover{background:var(--fill)}#menu hr{border:0;border-top:1px solid var(--line);margin:6px 10px}
+#win{width:min(1020px,calc(100% - 32px));height:700px;margin:14px auto 0;display:grid;grid-template-columns:300px 1fr;border-radius:14px;overflow:hidden;background:var(--win);box-shadow:0 0 0 1px var(--edge),0 24px 70px #0006}
+#side{background:#0b0c0f;color:#f1eee9;display:flex;flex-direction:column;position:relative}
+#tl{position:absolute;left:16px;top:16px;display:flex;gap:8px;z-index:2}#tl i{width:12px;height:12px;border-radius:50%;background:#ff5f57}#tl i+i{background:#febc2e}#tl i+i+i{background:#28c840}
+#dev{position:relative;height:350px;flex:none}#gl{width:100%;height:100%;display:block}
+#dev button{position:absolute;width:56px;height:56px;border-radius:50%;touch-action:none;-webkit-user-select:none;user-select:none}#dev button:hover{box-shadow:0 0 0 1.5px #fff7}
+#dev button{border-radius:12px;width:76px}#kl{left:23.7%;bottom:10.5%}#kr{right:19.7%;bottom:10.5%}
+#cap{padding:10px 22px 0;height:52px;color:#a9abb0;font-size:13px;text-align:center;text-wrap:balance}
+nav{display:grid;gap:2px;padding:10px 14px}nav button{height:38px;padding:0 14px;border-radius:8px;text-align:left;font-size:15px;color:#b4b6bb;display:flex;align-items:center;justify-content:space-between}
+nav button:hover{color:#fff}nav button[aria-current]{background:#ffffff1c;color:#fff}nav b{width:7px;height:7px;border-radius:50%;background:#ff5449}nav b[hidden]{display:none}
+#body{overflow:auto;padding:38px 44px 44px;scrollbar-gutter:stable}
+section[hidden]{display:none}
+h1{font-size:26px;line-height:1.25;font-weight:600;margin:0 0 6px}h2{font-size:15px;font-weight:600;margin:32px 0 4px}
+.lead{margin:0 0 20px;color:var(--soft);max-width:38em}.s{color:var(--soft);font-size:13px;display:block}
+.row{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:56px;padding:10px 0;border-bottom:1px solid var(--line)}.row>:first-child{flex:1}.row:last-child{border-bottom:0}
+.val{white-space:nowrap;color:var(--soft)}
+.btn{height:32px;padding:0 14px;border-radius:8px;background:var(--fill);white-space:nowrap}.btn:hover{box-shadow:inset 0 0 0 1px var(--soft)}
+input[type=checkbox].sw{appearance:none;-webkit-appearance:none;width:42px;height:25px;border-radius:13px;background:var(--line);position:relative;margin:0;flex:none;cursor:pointer;transition:background .15s}
+.sw:before{content:"";position:absolute;left:3px;top:3px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004;transition:transform .15s}input[type=checkbox].sw:checked{background:var(--on)}.sw:checked:before{transform:translateX(17px);background:var(--knob)}.sw:disabled{opacity:.45;cursor:default}
+select,input[type=time],input[type=number]{height:32px;border:1px solid var(--line);border-radius:8px;background:var(--win);padding:0 8px}input[type=number]{width:60px}
+input[type=range]{width:220px;accent-color:var(--on)}
+.pets{display:grid;grid-template-columns:1fr 1fr;gap:18px}.pets button{text-align:left}.pets canvas{width:100%;aspect-ratio:1.25;object-fit:contain;background:#000;border-radius:12px;display:block;margin-bottom:10px}.pets [aria-pressed=true] canvas{outline:2.5px solid var(--on);outline-offset:3px}.pets strong{font-size:15px;font-weight:600}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{height:32px;padding:0 13px;border-radius:8px;background:var(--fill)}.seg [aria-pressed=true]{background:var(--on);color:var(--knob)}
+.dots{display:flex;gap:12px}.dots button{width:30px;height:30px;border-radius:50%}.dots [aria-pressed=true]{outline:2px solid var(--on);outline-offset:3px}
+#pl{list-style:none;margin:0;padding:0}#pl li{display:grid;grid-template-columns:24px 64px 1fr auto 42px;gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);background:var(--win)}
+#pl li.drag{position:relative;z-index:2;box-shadow:0 8px 24px #0005;border-radius:8px}#pl canvas{width:64px;height:64px;border-radius:8px;background:#000;display:block;cursor:pointer}#pl li.off canvas,#pl li.off .nm{opacity:.4}
+.grip{width:24px;height:40px;touch-action:none;cursor:grab;color:var(--soft);font-size:17px;line-height:1}.grip:disabled{opacity:.25;cursor:default}#pl label.n{display:block;font-size:13px;color:var(--soft);white-space:nowrap}#pl label.n+label{margin-top:4px}#pl .n input{height:27px;margin:0 4px}
+.ch label{display:grid;grid-template-columns:18px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}.ch input{margin:3px 0 0;width:16px;height:16px;accent-color:var(--on)}
+#rec{min-width:150px;height:36px;border-radius:8px;border:1px solid var(--soft);padding:0 14px;font-size:15px}#rec.on{border-color:#5b9dff;color:var(--soft)}
+textarea{width:100%;height:64px;border:1px solid var(--line);border-radius:10px;background:var(--fill);padding:10px 12px;resize:none;margin-top:8px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);font-weight:400;vertical-align:top}th{color:var(--soft);font-size:13px}td:first-child{white-space:nowrap}
+.key{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;background:#a4142a}.key.r{background:#c3c6cb;box-shadow:inset 0 0 0 1px #0003}
+.q{display:grid;grid-template-columns:64px 1fr 44px 92px;gap:14px;align-items:center;padding:9px 0}.q i{height:5px;border-radius:3px;background:var(--fill);overflow:hidden}.q i:before{content:"";display:block;height:100%;width:var(--w);border-radius:3px;background:var(--on)}.q span{color:var(--soft);font-size:13px;text-align:right}.q em{font-style:normal;text-align:right;font-variant-numeric:tabular-nums}
+#demo{width:min(1020px,calc(100% - 32px));margin:18px auto 30px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;color:var(--soft);font-size:13px}#demo .btn{background:none;border:1px solid var(--soft);color:var(--ink)}
+@media(max-width:820px){#win{height:auto;grid-template-columns:1fr}#dev{height:340px;width:300px;margin:auto}#side nav{grid-template-columns:repeat(3,1fr)}#side nav button{padding:0 10px;font-size:14px}#body{padding:28px 20px 34px;overflow:visible}input[type=range]{width:150px}}
+@media(max-width:480px){#pl li{grid-template-columns:20px 48px 1fr 42px;gap:10px}#pl canvas{width:48px;height:48px}#pl .ex{grid-column:3;grid-row:2}#pl .sw{grid-column:4;grid-row:1}.q{grid-template-columns:50px 1fr 40px}.q span{grid-column:2/4;text-align:left}.row{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+body.app{overflow:hidden}.app #mbar,.app #demo,.app #tl,.app #upd{display:none}.app #win{width:100%;height:100vh;margin:0;border-radius:0;box-shadow:none}.app #body{padding-top:44px}[hidden]{display:none!important}
+</style></head><body>
+<div id="mbar"><button id="mico" aria-expanded="false" aria-controls="menu"><i></i><span id="mq">70%</span></button>
+<div id="menu" hidden><p><span id="ms">Codex 待命</span></p><hr><p><span>5 小时额度</span><span>70%</span></p><p><span>本周额度</span><span>45%</span></p><hr><button id="mo">打开设置</button><button id="mx">退出日蚀</button></div></div>
+<div id="win"><div id="side"><div id="tl" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="dev"><canvas id="gl" aria-label="日蚀实时预览"></canvas><button id="kl" aria-label="红键"></button><button id="kr" aria-label="银键"></button></div><div id="cap" aria-live="polite"></div>
+<nav id="nav"></nav></div>
+<div id="body">
+<section data-n="概览"><h1 id="oh"></h1><p class="lead" id="op"></p>
+<div class="row"><div>日蚀<span class="s" id="o1"></span></div><button class="btn" id="upd">检查更新</button></div>
+<div class="row"><div>Codex<span class="s" id="o2">已连接，请求权限时会来问你</span></div><button class="btn" data-go="5">设置</button></div>
+<div class="row"><div>语音键<span class="s" id="o3"></span></div><button class="btn" data-go="3">试一下</button></div>
+<div class="row" id="tr" hidden><div>还差一步：允许“辅助功能”<span class="s">语音键要靠它按快捷键。在打开的系统设置里，把日蚀的开关打开</span></div><button class="btn" id="tb">去允许</button></div>
+<h2>剩余额度</h2><div class="q" id="qh">5 小时<i style="--w:70%"></i><em>70%</em><span>2:14 后重置</span></div><div class="q" id="qw">本周<i style="--w:45%"></i><em>45%</em><span>周一重置</span></div>
+<h2>启动</h2><label class="row"><span>登录时自动打开<span class="s">只在菜单栏显示图标，不弹出窗口</span></span><input type="checkbox" class="sw" id="lg" checked></label></section>
+
+<section data-n="桌宠"><h1>桌宠</h1><p class="lead">平时停在主页，动作跟着 AI 的状态变。</p>
+<div class="pets"><button data-pet="cloud" aria-pressed="true"><canvas width="240" height="240"></canvas><strong>流体云</strong><span class="s">一团悬着的液态玻璃</span></button><button data-pet="man" aria-pressed="false"><canvas width="240" height="240"></canvas><strong>像素人</strong><span class="s">散步、敲键盘、举牌</span></button></div>
+<div id="tint"><h2>待命时的颜色</h2><div class="row"><span class="s">只改待命时。干活、需要你、出错的颜色固定，免得看错。</span><div class="dots" id="dots"></div></div></div>
+<h2>看看它的动作</h2><div class="seg" id="acts" style="margin-top:10px"></div></section>
+
+<section data-n="页面"><h1>页面</h1><p class="lead">按一下银键就到下一页，顺序和这里一样。拖左边的把手换位置。</p><ul id="pl"></ul></section>
+
+<section data-n="按键与语音"><h1>按键与语音</h1><p class="lead">按住银键说话，日蚀会替你按下语音工具的快捷键。声音走电脑的麦克风。</p>
+<div class="ch" id="vs"><label><input type="radio" name="v" value="ime" checked><span>输入法语音<span class="s">比如微信输入法。任何能打字的地方都能用</span></span></label><label><input type="radio" name="v" value="ai"><span>AI 工具自带的语音<span class="s">比如 Codex 的听写。先在 Codex 的设置里指定一个快捷键</span></span></label><label><input type="radio" name="v" value="other"><span>其他软件<span class="s">只要能用快捷键打开语音就行</span></span></label></div>
+<div class="row"><div>快捷键<span class="s" id="kh"></span></div><button id="rec"></button></div>
+<div class="row"><div>它的用法</div><div class="seg" id="vm"><button data-m="hold" aria-pressed="true">按住说话</button><button data-m="toggle" aria-pressed="false">按一下开始，再按一下结束</button></div></div>
+<label class="row"><span>松手后自动发送<span class="s">文字出来后替你按回车。识别错了也会发出去，建议先关着</span></span><input type="checkbox" class="sw" id="send"></label>
+<h2>试一下</h2><textarea id="try" aria-label="试说一句" placeholder="点一下这里，按住日蚀的银键说句话"></textarea>
+<h2>按键</h2><table><tr><th></th><th>平时</th><th>AI 请求权限时</th></tr><tr><td><i class="key r"></i>银键按一下</td><td>下一页</td><td>同意</td></tr><tr><td><i class="key r"></i>银键按住</td><td>说话</td><td>危险操作按满 1 秒才同意</td></tr><tr><td><i class="key"></i>红键按一下</td><td>当前页的动作</td><td>拒绝</td></tr><tr><td><i class="key"></i>红键按住 1 秒</td><td>叫停 AI</td><td>拒绝并叫停</td></tr></table><p class="s">按键含义固定，不会因为改设置而批错。</p></section>
+
+<section data-n="灯光与提醒"><h1>灯光与提醒</h1><p class="lead">拖动时，左边的预览和桌上的日蚀会一起变。</p>
+<label class="row"><span>亮度</span><input type="range" id="bri" min="10" max="100" value="100"></label>
+<label class="row"><span>额度灯的颜色<span class="s">从暖到冷</span></span><input type="range" id="tmp" min="0" max="100" value="0"></label>
+<div class="row"><div>夜间调暗<span class="s">这段时间没人用，就只留一个很暗的时钟</span></div><input type="time" value="23:00" id="n1" aria-label="开始"><input type="time" value="08:00" id="n2" aria-label="结束"><input type="checkbox" class="sw" id="n0" checked aria-label="夜间调暗"></div>
+<h2>提醒</h2>
+<label class="row"><span>AI 完成时亮一圈</span><input type="checkbox" class="sw" id="fin" checked></label>
+<label class="row"><span>5 小时额度快用完时</span><select id="low"><option value="10">低于 10% 提醒</option><option value="20" selected>低于 20% 提醒</option><option value="30">低于 30% 提醒</option><option value="0">不提醒</option></select></label>
+<label class="row"><span>番茄钟期间 AI 请求权限</span><select id="park"><option value="1">只亮琥珀光点</option><option value="0">照常弹出</option></select></label>
+<p class="s">琥珀色永远表示“需要你”，不能改。</p></section>
+
+<section data-n="AI 工具"><h1>AI 工具</h1><p class="lead">日蚀听这些工具的消息，并把你的按键告诉它们。</p>
+<label class="row"><span>Codex<span class="s" id="cs">已连接并信任，额度也能读到</span></span><input type="checkbox" class="sw" id="cx" checked></label>
+<p class="s" style="margin-top:12px">如果 Codex 开了完全访问，或由它自动审批，就不会来问日蚀。</p>
+<h2>哪些操作要按满 1 秒</h2>
+<label class="row"><span>删除文件</span><input type="checkbox" class="sw" checked disabled></label><label class="row"><span>推送代码</span><input type="checkbox" class="sw" checked disabled></label><label class="row"><span>认不出来的命令<span class="s">这三项固定打开</span></span><input type="checkbox" class="sw" checked disabled></label><label class="row"><span>安装软件</span><input type="checkbox" class="sw" id="hi" checked></label><label class="row"><span>连网络</span><input type="checkbox" class="sw" id="hn" checked></label></section>
+</div></div>
+<div id="demo"><span>以下按钮不属于窗口，用来看不同情况：</span><button class="btn" id="d1">AI 请求权限</button><button class="btn" id="d2">AI 完成</button><button class="btn" id="d3" aria-pressed="false">拔掉日蚀</button><button class="btn" id="d4"></button></div>
+<script>/*LAMP*/</script><script>/*UI*/</script><script>{
+const $=i=>document.getElementById(i),all=(q,e=document)=>[...e.querySelectorAll(q)],IMG={led:'/*LED*/',env:'/*ENV*/'},D=new Lamp.Device(),V=new UI.View(),Y=UI.S,CFG=Lamp.CFG,PAGES=Lamp.PAGES;let now=0,bri=1,fin=true;
+// 在 日蚀.app 里跑时有 post，设置会真的生效；用浏览器打开就是界面稿
+const H=window.webkit&&webkit.messageHandlers&&webkit.messageHandlers.rishi,APP=!!H,post=o=>APP&&H.postMessage(o);if(APP){document.title='日蚀';document.body.classList.add('app');D.off=true;onerror=(m,f,l)=>post({t:'log',m:m+' @'+l})}
+const ST={pet:'cloud',tint:0,order:['pet','quota','focus','fish','chase'],pages:['pet','quota','focus','fish','chase'],focus:25,rest:5,bri:100,temp:0,low:20,fin:true,park:true,night:{on:true,from:'23:00',to:'08:00'},hold:{install:true,net:true},voice:{src:'ime',send:false}};
+let R=APP?{board:false}:{board:true,fw:'0.3',hook:true,heard:true,codex:true,ai:'rest'},I={trusted:true,login:false,error:''},loaded=false,tm=0;const save=()=>{if(!APP||!loaded)return;clearTimeout(tm);tm=setTimeout(()=>post({t:'save',s:ST}),120)};
+const mi=new Image();mi.src='/*MAN*/';UI.setMan(mi);
+// 导航
+const secs=all('section'),nav=$('nav');let cur=0;
+nav.innerHTML=secs.map((s,i)=>`<button data-i="${i}">${s.dataset.n}${i?'':'<b hidden></b>'}</button>`).join('');
+const calm=()=>{const off=D.off,n=[D.q,D.w];D.reset();[D.q,D.w]=n;D.off=off;V.toast=null;V.bootAt=null;mirror()};
+// 真实状态映到左边的预览；真实请求只显示，不能在这里点掉
+const mirror=()=>{if(!APP||D.off)return;const a=(R.ai||'rest').split(' ');D.ai=a[0]==='rest'?null:a[0];D.n=+a[1]||1;D.ask=R.ask?{danger:R.ask.danger,wait:R.ask.n,real:1,meta:[R.ask.verb,R.ask.danger||!R.ask.obj?'先看电脑':R.ask.obj.slice(0,14)]}:null;D.askAt=now};
+const show=k=>{const i=PAGES.indexOf(k);if(i>=0){calm();D.page=i;D.enter(now);post({t:'page',k})}};
+const go=i=>{cur=i;secs.forEach((s,j)=>s.hidden=j!==i);all('button',nav).forEach((b,j)=>j===i?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));$('body').scrollTop=0;calm();D.say(D.off?'没连上日蚀，改动会先存着':'改动立刻生效，不用保存')};
+nav.onclick=e=>{const b=e.target.closest('button');b&&go(+b.dataset.i)};all('[data-go]').forEach(b=>b.onclick=()=>go(+b.dataset.go));
+// 小画布
+const minis=[];const mini=(cv,f)=>minis.push({cv,c:cv.getContext('2d'),f});
+all('.pets button').forEach(b=>{mini(b.querySelector('canvas'),(c,t)=>Y.home(c,t,{pet:b.dataset.pet,N:96}));b.onclick=()=>{V.pet=b.dataset.pet;all('.pets button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('tint').hidden=V.pet==='man';ST.pet=V.pet;save();calm();D.say('主页换成'+(V.pet==='man'?'像素人':'流体云'))}});
+const TT=[['珍珠白','#fff1dc','#8fb4ff'],['极光','#c9ffe6','#3fa7c9'],['暮粉','#ffe0e6','#b07cff'],['月灰','#f2f4f8','#6f7d95']];
+$('dots').innerHTML=TT.map((t,i)=>`<button title="${t[0]}" aria-label="${t[0]}" aria-pressed="${!i}" style="background:linear-gradient(145deg,${t[1]},${t[2]})"></button>`).join('');
+all('button',$('dots')).forEach((b,i)=>b.onclick=()=>{UI.TINT.idle=TT[i].slice(1);ST.tint=i;save();all('button',$('dots')).forEach(x=>x.setAttribute('aria-pressed',x===b));calm();D.say('待命颜色：'+TT[i][0])});
+const ACT=[['待命',()=>{}],['思考',()=>D.setAi('think',now)],['动手',()=>D.setAi('act',now)],['需要你',()=>D.request(false,now)],['完成',()=>D.finish(now)],['出错',()=>D.fail(now)],['睡觉',()=>D.night=true]];
+$('acts').innerHTML=ACT.map(a=>`<button>${a[0]}</button>`).join('');all('button',$('acts')).forEach((b,i)=>b.onclick=()=>{calm();D.say('');ACT[i][1]();if(D.off)D.say('没连上日蚀')});
+// 页面排序
+const PG={pet:['桌宠','主页，固定在第一个',(c,t)=>Y.home(c,t,{pet:V.pet,N:64})],quota:['额度','红键切换 5 小时和本周',(c,t)=>Y.quota(c,t,{})],focus:['番茄钟','红键开始和暂停',(c,t)=>Y.focus(c,t,{m:CFG.min,state:'ready'})],fish:['鱼缸','红键喂食',(c,t)=>Y.fish(c,t,{})],chase:['追光','光点碰到粉色时按红键',(c,t)=>Y.chase(c,t,{})]};
+const pl=$('pl');pl.innerHTML=Object.entries(PG).map(([k,p])=>`<li data-k="${k}"><button class="grip" ${k==='pet'?'disabled':''} aria-label="移动${p[0]}，用上下方向键">⠿</button><canvas width="240" height="240"></canvas><div class="nm">${p[0]}<span class="s">${p[1]}</span></div><div class="ex">${k==='focus'?'<label class="n">专注<input type="number" id="fm" min="5" max="90" value="25">分钟</label><label class="n">休息<input type="number" min="1" max="30" value="5" id="rm">分钟</label>':''}</div><input type="checkbox" class="sw" checked ${k==='pet'?'disabled':''} aria-label="显示${p[0]}"></li>`).join('');
+const sync=k=>{const on=all('li',pl).filter(l=>l.querySelector('.sw').checked).map(l=>l.dataset.k);PAGES.splice(0,PAGES.length,...on);ST.pages=on;ST.order=all('li',pl).map(l=>l.dataset.k);save();all('li',pl).forEach(l=>l.classList.toggle('off',!l.querySelector('.sw').checked));show(on.includes(k)?k:'pet');D.say(on.length>1?'银键顺序：'+on.map(x=>PG[x][0]).join('、'):'只剩桌宠一页')};
+all('li',pl).forEach(l=>{const k=l.dataset.k,g=l.querySelector('.grip');mini(l.querySelector('canvas'),PG[k][2]);l.querySelector('canvas').onclick=()=>show(k);l.querySelector('.sw').onchange=()=>sync(k);
+ g.onkeydown=e=>{const p=l.previousElementSibling,n=l.nextElementSibling;if(e.key==='ArrowUp'&&p&&p.dataset.k!=='pet')p.before(l);else if(e.key==='ArrowDown'&&n)n.after(l);else return;e.preventDefault();g.focus();sync(k)};
+ g.onpointerdown=e=>{e.preventDefault();g.focus();g.setPointerCapture(e.pointerId);l.classList.add('drag');const mv=e=>{const mid=x=>{const r=x.getBoundingClientRect();return r.top+r.height/2};for(let i=0;i<5;i++){const p=l.previousElementSibling,n=l.nextElementSibling;if(p&&p.dataset.k!=='pet'&&e.clientY<mid(p))l.after(p);else if(n&&e.clientY>mid(n))l.before(n);else break}},up=()=>{g.removeEventListener('pointermove',mv);l.classList.remove('drag');sync(k)};g.addEventListener('pointermove',mv);g.addEventListener('lostpointercapture',up,{once:true});}});
+$('fm').onchange=e=>{CFG.min=Math.min(90,Math.max(5,+e.target.value||25));e.target.value=ST.focus=CFG.min;save();show('focus')};$('rm').onchange=e=>{ST.rest=e.target.value=Math.min(30,Math.max(1,+e.target.value||5));save()};
+// 语音
+const KEYS={ime:'右 Option',ai:'',other:''},MODE={ime:'hold',ai:'hold',other:'hold'};let vs='ime',rec=false,mod='';
+const sv=()=>{ST.voice.src=vs;ST.voice[vs]={...ST.voice[vs],mode:MODE[vs]};save()};const vui=()=>{$('rec').textContent=rec?'请按下快捷键':KEYS[vs]||'点这里录入';$('rec').classList.toggle('on',rec);$('kh').textContent=rec?'按 Esc 取消':{ime:'要和输入法里设的一样',ai:'要和 Codex 里设的一样',other:'要和那个软件里设的一样'}[vs];all('button',$('vm')).forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===MODE[vs]));const n={ime:'输入法语音',ai:'Codex 自带语音',other:'其他软件'}[vs];$('o3').textContent=n+(KEYS[vs]?'，'+KEYS[vs]:'，还没设快捷键')};
+all('[name=v]').forEach(r=>r.onchange=()=>{vs=r.value;setRec(false);sv();vui()});const setRec=v=>{if(rec!==v)post({t:'rec',on:v});rec=v;mod=''};$('rec').onclick=()=>{setRec(!rec);vui()};$('rec').onblur=()=>{setRec(false);vui()};$('send').onchange=e=>{ST.voice.send=e.target.checked;save()};all('button',$('vm')).forEach(b=>b.onclick=()=>{MODE[vs]=b.dataset.m;sv();vui()});
+const MN={Alt:'Option',Control:'Control',Shift:'Shift',Meta:'Command'},done=s=>{KEYS[vs]=s;rec=false;vui()};
+addEventListener('keydown',e=>{if(!rec||APP)return;e.preventDefault();e.stopPropagation();if(e.key==='Escape'){rec=false;return vui()}if(MN[e.key]){mod=(e.code.endsWith('Right')?'右 ':'左 ')+MN[e.key];return}const m=[e.ctrlKey&&'Control',e.altKey&&'Option',e.shiftKey&&'Shift',e.metaKey&&'Command'].filter(Boolean);const f=/^F\d+$/.test(e.key);if(!m.length&&!f){$('kh').textContent='要带上 Control、Option 这类键，或用 F1 到 F12';return}mod='';done([...m,e.code.replace(/^Key|^Digit/,'')].join(' + '))},true);
+addEventListener('keyup',e=>{if(rec&&mod&&MN[e.key]){e.preventDefault();done(mod)}},true);
+$('try').onfocus=()=>{calm();D.talk=true;D.say('等你按住银键说话')};$('try').onblur=calm;
+// 灯光
+$('bri').oninput=e=>{ST.bri=+e.target.value;save();bri=(e.target.value/100)**1.6;D.say('亮度 '+e.target.value+'%')};const W0=[...Lamp.C.warm],W1=[.7,.82,1];$('tmp').oninput=e=>{ST.temp=+e.target.value;save();const k=e.target.value/100;W0.forEach((v,j)=>Lamp.C.warm[j]=v+(W1[j]-v)*k);D.say('额度灯的颜色')};$('fin').onchange=e=>{ST.fin=fin=e.target.checked;save();calm();if(fin)D.finish(now)};
+// 概览、菜单栏、演示
+let ai='Codex 待命';const isOld=()=>R.board&&!(parseFloat(R.fw)>=.3);
+const stat=()=>{const o=D.off,t=(i,x)=>$(i).textContent=x;t('oh',I.error?I.error:o?'没找到日蚀':'日蚀已就绪');t('op',o?'把它插到电脑上。插着还是没反应，换一根能传数据的线试试。':ai+(D.ask?'，按银键同意，按红键拒绝。':'。它需要你时，日蚀会亮起琥珀色。'));
+t('o1',o?'未连接':isOld()?'USB 已连接。固件是旧版，部分设置不会生效':'USB 已连接，固件 '+R.fw);$('upd').disabled=o;$('upd').style.opacity=o?.4:1;
+const c=!R.codex?'这台 Mac 上没找到 Codex':!R.hook?'没有接入':!R.heard?'已接入。请在 Codex 的 设置 > 钩子 里信任日蚀':'已连接，请求权限时会来问你';t('o2',c);t('cs',c);$('cx').checked=!!R.hook;$('tr').hidden=I.trusted;$('lg').checked=APP?I.login:true;
+t('ms',o?'没找到日蚀':ai);nav.querySelector('b').hidden=!o&&I.trusted;t('d3',o?'插上日蚀':'拔掉日蚀');$('d3').setAttribute('aria-pressed',o);$('d1').disabled=$('d2').disabled=o;$('d1').style.opacity=$('d2').style.opacity=o?.4:1};
+const quo=q=>{const f=(e,v,s)=>{const r=$(e);r.querySelector('i').style.setProperty('--w',(v?v[0]:0)+'%');r.querySelector('em').textContent=v?v[0]+'%':'--';r.querySelector('span').textContent=v?s:'还没读到'};const h=q.hour,w=q.week,m=h?Math.max(0,Math.floor((h[1]-Date.now()/1000)/60)):0,L=Math.floor(m/60)+':'+String(m%60).padStart(2,'0'),dy=w?'周'+'日一二三四五六'[new Date(w[1]*1000).getDay()]:'';f('qh',h,L+' 后重置');f('qw',w,dy+'重置');const a=h||w;if(a){D.q=a[0]/100;CFG.left=L}if(w){D.w=w[0]/100;CFG.day=dy}};
+// 其余设置
+const nt=()=>{ST.night={on:$('n0').checked,from:$('n1').value||'23:00',to:$('n2').value||'08:00'};save()};['n0','n1','n2'].forEach(i=>$(i).onchange=nt);$('low').onchange=e=>{ST.low=+e.target.value;CFG.low=ST.low/100;save()};$('park').onchange=e=>{ST.park=e.target.value==='1';save()};
+$('hi').onchange=e=>{ST.hold.install=e.target.checked;save()};$('hn').onchange=e=>{ST.hold.net=e.target.checked;save()};$('cx').onchange=e=>post({t:'hook',on:e.target.checked});$('lg').onchange=e=>post({t:'login',on:e.target.checked});$('tb').onclick=()=>post({t:'trust'});
+// 日蚀.app 发来的消息
+const init=x=>{const o=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};x=o(x);for(const k in ST)if(typeof x[k]===typeof ST[k])ST[k]=Array.isArray(ST[k])?(Array.isArray(x[k])?x[k]:ST[k]):typeof ST[k]==='object'?{...ST[k],...o(x[k])}:x[k];
+ ST.order=['pet',...new Set([...ST.order,...Object.keys(PG)].filter(k=>PG[k]&&k!=='pet'))];ST.order.forEach(k=>pl.append(pl.querySelector(`[data-k=${k}]`)));all('li',pl).forEach(l=>l.querySelector('.sw').checked=l.dataset.k==='pet'||ST.pages.includes(l.dataset.k));
+ all('.pets button').find(b=>b.dataset.pet===ST.pet)?.click();all('button',$('dots'))[ST.tint]?.click();$('fm').value=CFG.min=ST.focus;$('rm').value=ST.rest;$('bri').value=ST.bri;$('bri').oninput({target:$('bri')});$('tmp').value=ST.temp;$('tmp').oninput({target:$('tmp')});$('low').value=ST.low;CFG.low=ST.low/100;$('park').value=ST.park?'1':'0';$('fin').checked=fin=ST.fin;$('n0').checked=ST.night.on;$('n1').value=ST.night.from;$('n2').value=ST.night.to;$('hi').checked=ST.hold.install;$('hn').checked=ST.hold.net;
+ vs=KEYS[ST.voice.src]===undefined?'ime':ST.voice.src;for(const k in KEYS){const v=o(ST.voice[k]);if(v.name)KEYS[k]=v.name;if(v.mode)MODE[k]=v.mode}if(!o(ST.voice.ime).key){ST.voice.ime={key:63,flags:'800000',mode:MODE.ime,name:'Fn'};KEYS.ime='Fn'}all('[name=v]').find(r=>r.value===vs).checked=true;$('send').checked=ST.voice.send;
+ const on=all('li',pl).filter(l=>l.querySelector('.sw').checked).map(l=>l.dataset.k);PAGES.splice(0,PAGES.length,...on);ST.pages=on;all('li',pl).forEach(l=>l.classList.toggle('off',!on.includes(l.dataset.k)));vui();clearTimeout(tm);loaded=true;go(0)};
+if(APP)window.rishi=m=>{if(m.ev==='init')init(m.set);
+ else if(m.ev==='info'){I=m;stat()}
+ else if(m.ev==='state'){const was=JSON.stringify([R.board,R.ai,R.ask]);R=m;D.off=!m.board;quo(m.quota||{});if(was!==JSON.stringify([R.board,R.ai,R.ask])){mirror();if(!R.ask)D.say(D.off?'没连上日蚀，改动会先存着':'改动立刻生效，不用保存');else D.say('在日蚀上按键，或在电脑弹窗里点')}stat()}
+ else if(m.ev==='rec'){const r=m.r;if(r.bad){$('kh').textContent='要带上 Control、Option 这类键，或用 F1 到 F12';return}rec=false;if(!r.cancel){KEYS[vs]=r.name;ST.voice[vs]={...ST.voice[vs],key:r.key,flags:r.flags,name:r.name};sv()}vui()}
+ else if(m.ev==='nokey')D.say('语音键还没设快捷键，去“按键与语音”里录入');else if(m.ev==='notrust')D.say('语音键要先允许“辅助功能”，在概览页点“去允许”');else if(m.ev==='error')D.say(m.text)};
+$('upd').onclick=e=>{e.target.textContent='已是最新';setTimeout(()=>e.target.textContent='检查更新',2000)};
+$('d1').onclick=()=>{calm();D.setAi('act',now);D.request(false,now)};$('d2').onclick=()=>{calm();if(fin)D.finish(now);else D.say('AI 完成了，你关掉了亮灯')};$('d3').onclick=()=>{calm();D.off=!D.off;D.say(D.off?'没连上日蚀，改动会先存着':'连上了，刚才的改动已生效');stat()};
+const menu=v=>{$('menu').hidden=!v;$('mico').setAttribute('aria-expanded',v)};$('mico').onclick=e=>{e.stopPropagation();menu($('menu').hidden)};document.addEventListener('click',e=>{if(!e.target.closest('#menu'))menu(false)});document.addEventListener('keydown',e=>e.key==='Escape'&&menu(false));$('mo').onclick=()=>{menu(false);$('win').hidden=false;$('win').style.display='';go(0)};$('mx').onclick=()=>menu(false);
+// 预览里的两颗键
+const btn={L:$('kl'),R:$('kr')},held={};const press=k=>{if(D.off||held[k]||(D.ask&&D.ask.real))return;held[k]=1;D.down(k,now)},lift=k=>{if(held[k]){held[k]=0;D.up(k,now)}};
+for(const k in btn){const b=btn[k];b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(k)};b.onpointerup=b.onpointercancel=()=>lift(k);b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();press(k)}};b.onkeyup=()=>lift(k);b.oncontextmenu=e=>e.preventDefault()}
+// 产品实时预览
+/*GL*/
+let last=performance.now(),shown,mk=0;
+const draw=f=>{const d=Math.min(devicePixelRatio||1,2),W=Math.round(cv.clientWidth*d),H=Math.round(cv.clientHeight*d);if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}g.viewport(0,0,W,H);g.uniform2f(U.r,W,H);g.uniform3fv(U.c,f.flat().map(x=>x*bri));g.uniform1f(U.base,held.L?1:held.R?2:0);g.uniform1f(U.z,.05);g.activeTexture(g.TEXTURE2);g.texImage2D(g.TEXTURE_2D,0,g.RGB,g.RGB,g.UNSIGNED_BYTE,V.render(D,now));g.uniform1f(U.amb,.45);g.drawArrays(g.TRIANGLES,0,3)};
+const step=dt=>{now+=dt;D.tick(now,dt);const f=D.frame(now);if(g&&ready===2)draw(f);if(D.log!==shown)$('cap').textContent=shown=D.log;const a=D.off?'':D.ask?'Codex 在等你批准':D.ai?'Codex 正在干活':'Codex 待命';if(a!==ai){ai=a;stat()}const W=minis.filter(m=>m.cv.offsetParent);for(let i=0;i<2&&i<W.length;i++){const m=W[mk++%W.length],c=m.c;c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.globalCompositeOperation='source-over';c.fillStyle='#000';c.fillRect(0,0,240,240);m.f(c,now)}};
+const tick=t=>{step(Math.min(.05,(t-last)/1000));last=t;requestAnimationFrame(tick)};
+const th=t=>{document.documentElement.dataset.t=t;$('d4').textContent=t==='dark'?'浅色外观':'深色外观'};$('d4').onclick=()=>th(document.documentElement.dataset.t==='dark'?'light':'dark');th(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');stat();vui();go(0);window.__t={D,V,PAGES,step,go,KEYS};requestAnimationFrame(tick);post({t:'ready'});
+}</script></body></html>

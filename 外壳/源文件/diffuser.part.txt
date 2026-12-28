@@ -1,0 +1,19 @@
+partdown 3
+part "灯罩" {
+  material "PETG"
+  color "#fdf3df"
+  made by print(walls: 2, infill: 100)
+  or made by print(process: "SLA"), material "Resin" (density: 0.00115 g/mm3)
+  use body = part("body.part")
+  param gap: length = 0.15 mm in 0.1..0.3 mm "与发光缝的间隙"
+  // 露在正面的光环，与外壳齐平
+  sketch face_plan on xz(0) {
+    glow = circle(r: 33.5 mm - gap, center: [0, 44 mm]) - circle(r: 27.8 mm + gap, center: [0, 44 mm]) - rect(52 mm + 2 * gap, 34.5 mm + gap, center: [0, (34.5 mm + gap) / 2])
+  }
+  face = extrude(face_plan, 2.1 mm, down: true)
+  // 藏在里面的翻边，底部不留，免得打印要支撑，从背后贴住内壁；第一版可用同尺寸纸环代替
+  sketch flange_plan on xz(-2 mm) { rim = circle(r: 34.5 mm, center: [0, 44 mm]) - circle(r: 26.8 mm, center: [0, 44 mm]) - rect(50.4 mm, 33.6 mm, center: [0, 16.8 mm]) }
+  flange = extrude(flange_plan, 1 mm, down: true)
+  frame print_bed = place(face.start, at: [0, 44 mm])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

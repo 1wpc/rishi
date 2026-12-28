@@ -1,0 +1,156 @@
+partdown 3
+part "主体" {
+  material "PLA"
+  color "#e4e1da"
+  made by print(walls: 3, infill: 15)
+  or made by print(process: "SLS"), material "PA12"
+
+  param disc_r: length = 41 mm in 41..44 mm "圆盘半径"
+  param disc_t: length = 16 mm in 15..22 mm "圆盘厚度"
+  param tongue_w: length = 46 mm in 46..56 mm "底座宽度"
+  // rough: 灯环按商品页标注，手工测量有 0.5 到 1 mm 误差
+  param ring_od: length = 68 mm in 66..69 mm "灯环外径"
+  param ring_id: length = 53 mm in 52.4..55 mm "灯环内径"
+  param ring_pcb: length = 1.6 mm in 0.8..2 mm "灯环电路板厚度"
+  param cube: length = 25.4 mm in 25..25.8 mm "玻璃立方体边长"
+  param seat_gap: length = 0.2 mm in 0.2..0.5 mm "玻璃四周的间隙"
+  param seat_sag: length = 0 mm in 0..0.8 mm "前沿下垂的补偿"
+  // rough: 显示区中心相对板子中心的偏移，按产品图估算
+  param screen_shift: length = 1.6 mm in 0..3 mm "显示区向 USB 端的偏移"
+  param key_hole: length = 14.1 mm in 13.9..14.3 mm "轴体开孔"
+  // 试配后加深 2 mm，键帽与外壳之间的缝更小
+  param key_sink: length = 5 mm in 3 mm..5.5 mm "轴体安装面沉入深度"
+  let screen_z = 31.3 mm
+  let cube_y = 0 mm - cube / 2 - 0.2 mm
+  let board_y = cube_y - screen_shift
+  let pocket_r = ring_od / 2 + 1.6 mm
+  let core_r = ring_id / 2 - 0.7 mm
+  let screw_d = 2 * disc_r - 6.2 mm
+  let tilt = 8 deg
+  let key_y = -51 mm
+  let key_z = 17.5 mm
+
+  // 后盖占最后 2 mm，主体背面因此是平的，可以直接躺着打印
+  let body_t = disc_t - 2 mm
+  // 舌形底座的侧面轮廓：高台、凹弧、斜面
+  sketch profile on yz {
+    outline = path([20 mm, 0], line([20 mm, 32.8 mm]), line([-29.3 mm, 32.8 mm]), spline([[-32.4 mm, 31.3 mm], [-35 mm, 26.2 mm], [-37.6 mm, 21.4 mm], [-41 mm, key_z + 10 mm * tan(tilt)]], smooth: end), line([-70 mm, key_z - 19 mm * tan(tilt)]), line([-70 mm, 0]))
+  }
+  tongue = extrude(profile, 80 mm, both: true)
+  // 俯视外形：键区饱满，玻璃下方收腰，再向圆盘张开
+  let h = tongue_w / 2
+  sketch plan on xy {
+    outline = path([h - 14 mm, -70 mm], arc([h, -56 mm], center: [h - 14 mm, -56 mm], way: ccw), line([h, -47 mm]), spline([[h - 1.2 mm, -39 mm], [19.8 mm, -30 mm], [19.2 mm, -20 mm], [20 mm, -9 mm], [22.4 mm, -3 mm], [25 mm, 1 mm]], smooth: start), line([25 mm, 20 mm]), line([-25 mm, 20 mm]), line([-25 mm, 1 mm]), spline([[-22.4 mm, -3 mm], [-20 mm, -9 mm], [-19.2 mm, -20 mm], [-19.8 mm, -30 mm], [1.2 mm - h, -39 mm], [0 - h, -47 mm]], smooth: end), line([0 - h, -56 mm]), arc([14 mm - h, -70 mm], center: [14 mm - h, -56 mm], way: ccw))
+  }
+  waist = cut(plan, outside: true)
+  // 柔化上沿
+  soft = fillet(edges(tongue, waist, convex) - edges(tongue.bottom), 2 mm)
+
+  // 底座一直延伸到圆盘背面，成为一对稳当的脚
+  sketch back_trim on xz(0 - body_t) { room = rect(120 mm, 120 mm, center: [0, 40 mm]) }
+  trim = cut(back_trim, depth: 20 mm)
+
+  // 日蚀圆盘
+  sketch disc_plan on xz(0 - body_t) { disc = circle(r: disc_r, center: [0, 44 mm]) }
+  disc = extrude(disc_plan, body_t)
+  disc_edge = fillet(edges(disc.end, disc.sides, convex), 1.5 mm)
+
+  // 灯罩和灯环都从背后装入，中间的圆筒给灯罩定位
+  sketch chamber_plan on xz(-2.8 mm) {
+    ring_room = circle(r: pocket_r, center: [0, 44 mm]) - circle(r: core_r, center: [0, 44 mm])
+  }
+  chamber = cut(chamber_plan, depth: 20 mm)
+  // why: 发光缝两侧的窄边从里面用 45 度斜坡托住；原来是平的，悬空打印会掉丝
+  frame lip_plane = place(origin: [0, 0, 44 mm], z: [0 - sin(44 deg), 0, cos(44 deg)], x: [0, 1, 0])
+  sketch lip_plan on lip_plane {
+    ramp = polygon([[0.8 mm, 27.8 mm], [0.8 mm, 33.5 mm], [2.9 mm, pocket_r], [3.5 mm, pocket_r], [3.5 mm, core_r], [2.9 mm, core_r]])
+  }
+  lip_ramp = cut(lip_plan, axis: x, angle: 268 deg)
+  // 灯环腔和板子仓在底部打通，灯线从这里走
+  sketch door_plan on xz(-1 mm) {
+    door = (circle(r: pocket_r, center: [0, 44 mm]) - circle(r: core_r, center: [0, 44 mm])) & rect(26.9 mm, 34 mm, center: [0, 17 mm])
+  }
+  wire_door = cut(door_plan, depth: 20 mm)
+  // 正面的发光缝，内外各留一圈窄边托住灯罩，底座挡住的一段不开
+  sketch slot_plan on xz(1 mm) {
+    glow = circle(r: 33.5 mm, center: [0, 44 mm]) - circle(r: 27.8 mm, center: [0, 44 mm]) - rect(52 mm, 34.5 mm, center: [0, 17.25 mm])
+  }
+  glow_slot = cut(slot_plan, depth: 6 mm)
+  // 玻璃背后的通透圆窗，画面像浮在空中
+  sketch window_plan on xz(0) {
+    window = circle(r: 23.5 mm, center: [0, 44 mm]) - rect(60 mm, 40 mm, center: [0, 12.8 mm])
+  }
+  window = cut(window_plan, depth: 20 mm)
+
+  // 板子仓：从底部放入，屏幕边缘顶住上方窗口
+  sketch bay_core on xy(screen_z) { bay = rect(26.9 mm, 32.2 mm, center: [0, -14.1 mm]) }
+  bay = cut(bay_core, depth: 30 mm)
+  // 给板子两侧的 BOOT/RST 小按键让位
+  sketch button_plan on xy(27.5 mm) { room = rect(29.6 mm, 8 mm, center: [0, board_y + 8 mm]) }
+  button_room = cut(button_plan, depth: 30 mm)
+  // USB 插头和灯线的通道
+  sketch usb_plan on xz(-1 mm) {
+    way = circle(r: 27 mm, center: [0, 44 mm]) & rect(29.2 mm, 16 mm, center: [0, screen_z - 8 mm])
+  }
+  usb_way = cut(usb_plan, depth: 20 mm)
+
+  // 键槽：键帽沉进斜面，轴体不外露
+  frame key_top = place(origin: [0, key_y, key_z], z: [0, 0 - sin(tilt), cos(tilt)], x: [1, 0, 0])
+  sketch well_plan on key_top { well = rect(38.8 mm, 19.8 mm, corner: 2 mm) }
+  well = cut(well_plan, depth: key_sink)
+  let plate_z = key_z - (key_sink + 1.5 mm) * cos(tilt)
+  // 轴体下方的走线空间，1.5 mm 薄板让轴体卡扣咬住
+  frame plate_under = place(origin: [0, key_y + (key_sink + 1.5 mm) * sin(tilt), key_z - (key_sink + 1.5 mm) * cos(tilt)], z: [0, 0 - sin(tilt), cos(tilt)], x: [1, 0, 0])
+  sketch wire_plan on plate_under {
+    room = polygon([[-17.6 mm, -6.4 mm], [-8.4 mm, -15.6 mm], [8.4 mm, -15.6 mm], [17.6 mm, -6.4 mm], [17.6 mm, 10 mm], [-17.6 mm, 10 mm]])
+  }
+  wire_room = cut(wire_plan, depth: 40 mm)
+  // 键区与板子仓连通
+  sketch link_plan on yz {
+    link = polygon([[-29 mm, -1 mm], [-29 mm, 27.6 mm], [-30.2 mm, 27.6 mm], [-41.5 mm, 13.7 mm - 1.35 * (key_sink - 3 mm)], [-41.5 mm, -1 mm]])
+  }
+  link = cut(link_plan, depth: 26.9 mm, both: true)
+  // 两个标准轴体孔
+  sketch switch_plan on key_top {
+    left_key = rect(key_hole, key_hole, center: [-9.525 mm, 0])
+    right_key = rect(key_hole, key_hole, center: [9.525 mm, 0])
+  }
+  switch_holes = cut(switch_plan, depth: key_sink + 3 mm)
+  // 两轴之间的加强筋，按键时薄板不下陷
+  sketch stiff_plan on yz {
+    bar = polygon([[-41.8 mm, plate_z + 8.5 mm * tan(tilt) + 0.2 mm], [-46.5 mm, plate_z + 4 mm * tan(tilt) - 5 mm], [-67 mm, plate_z - 16.6 mm * tan(tilt) - 5 mm], [-67 mm, plate_z - 16.6 mm * tan(tilt) + 0.3 mm]])
+  }
+  stiffener = extrude(stiff_plan, 1.2 mm, both: true)
+
+  // 玻璃两侧的弧形护翼，给胶水足够的粘接面
+  sketch wing_plan on yz {
+    wing = path([-0.5 mm, 32 mm], line([-0.5 mm, 32.9 mm]), spline([[-3.2 mm, 35.6 mm], [-6.5 mm, 37.2 mm], [-10.5 mm, 36.8 mm], [-17 mm, 34.6 mm], [-25 mm, 32.7 mm]]), line([-25 mm, 32 mm]))
+  }
+  wings = extrude(wing_plan, 31 mm, both: true)
+  // 玻璃座：四周 1.5 高的浅框，玻璃直接落在屏幕上
+  // why: 25.8 见方，和第一版实物一样：棱镜略紧，修一下边就能塞进去；用户要求不要放松
+  sketch cube_plan on xy(60 mm) { seat = rect(cube + 2 * seat_gap, cube + 2 * seat_gap + seat_sag, center: [0, 0 mm - cube / 2 - seat_gap - seat_sag / 2]) }
+  cube_seat = cut(cube_plan, depth: 60 mm - screen_z)
+  // why: 侧面不再开宽槽，从上面看玻璃框才接近正方形；护翼内侧向上略微张开，留出点胶的窄缝
+  sketch glue_plan on xz(0.5 mm) {
+    left_gap = polygon([[0.5 mm - cube / 2, 33.6 mm], [0 mm - cube / 2 - seat_gap, 33.6 mm], [0 mm - cube / 2 - seat_gap - 0.9 mm, 37.6 mm], [0.5 mm - cube / 2, 37.6 mm]])
+    right_gap = polygon([[cube / 2 - 0.5 mm, 33.6 mm], [cube / 2 + seat_gap, 33.6 mm], [cube / 2 + seat_gap + 0.9 mm, 37.6 mm], [cube / 2 - 0.5 mm, 37.6 mm]])
+  }
+  glue_gaps = cut(glue_plan, depth: 24.3 mm, from: -24.8 mm)
+
+  // 底盖沉台
+  sketch base_room on xy(2 mm) { room = offset(path([h - 14 mm, -70 mm], arc([h, -56 mm], center: [h - 14 mm, -56 mm], way: ccw), line([h, -47 mm]), spline([[h - 1.2 mm, -39 mm], [19.8 mm, -30 mm], [19.2 mm, -20 mm], [20 mm, -9 mm], [22.4 mm, -3 mm], [25 mm, 1 mm]], smooth: start), line([25 mm, 20 mm]), line([-25 mm, 20 mm]), line([-25 mm, 1 mm]), spline([[-22.4 mm, -3 mm], [-20 mm, -9 mm], [-19.2 mm, -20 mm], [-19.8 mm, -30 mm], [1.2 mm - h, -39 mm], [0 - h, -47 mm]], smooth: end), line([0 - h, -56 mm]), arc([14 mm - h, -70 mm], center: [14 mm - h, -56 mm], way: ccw)), -2 mm) & rect(80 mm, 80 mm, center: [0, -32 mm]) }
+  base_recess = cut(base_room, depth: 5 mm)
+  frame base_plane = place(origin: [0, 0, 2 mm], z: [0, 0, -1], x: [1, 0, 0])
+  // 自攻螺丝底孔：底盖 4 颗，后盖 4 颗，都是 M2 x 8
+  base_screws = hole(base_plane, at: [[18.5 mm, -4 mm], [-18.5 mm, -4 mm], [14.8 mm, 62.4 mm], [-14.8 mm, 62.4 mm]], d: 1.7 mm, depth: 7 mm)
+  frame back_plane = place(origin: [0, disc_t - 2 mm, 44 mm], z: [0, 1, 0], x: [1, 0, 0])
+  back_screws = hole(back_plane, at: ring(center: [0, 0], d: screw_d, count: 4, start: 45 deg), d: 1.7 mm, depth: 7 mm)
+
+  let seat_y = key_y + key_sink * sin(tilt)
+  let seat_z = key_z - key_sink * cos(tilt)
+  frame left_seat = place(origin: [-9.525 mm, seat_y, seat_z], z: [0, 0 - sin(tilt), cos(tilt)], x: [1, 0, 0])
+  frame right_seat = place(origin: [9.525 mm, seat_y, seat_z], z: [0, 0 - sin(tilt), cos(tilt)], x: [1, 0, 0])
+  frame print_bed = place(disc.start, at: [0, 44 mm])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

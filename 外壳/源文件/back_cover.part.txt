@@ -1,0 +1,46 @@
+partdown 3
+part "后盖" {
+  material "PLA"
+  color "#e4e1da"
+  made by print(walls: 3, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+  use body = part("body.part")
+  let t = body.disc_t
+  let usb_z = body.screen_z - 7.1 mm
+  param usb_w: length = 16 mm in 13..16.5 mm "USB 插头开口宽"
+  param usb_h: length = 10 mm in 8..10.2 mm "USB 插头开口高"
+  sketch plan on xz(0 - t) {
+    // 与主体背面同形：圆盘加两只脚
+    outline = circle(r: body.disc_r, center: [0, 44 mm]) + rect(50 mm, 12 mm, center: [0, 6 mm])
+  }
+  plate = extrude(plan, 2 mm)
+  soft = chamfer(edges(plate.start, plate.sides), 0.3 mm)
+  // 灯环落进这一圈台阶里，点胶固定，外缘同时给后盖定位；底部留口给焊点和电线
+  let ro = body.ring_od / 2
+  sketch cradle_plan on xz(1.5 mm - t) {
+    cradle = circle(r: body.pocket_r - 0.25 mm, center: [0, 44 mm]) - circle(r: ro + 0.5 mm, center: [0, 44 mm]) - rect(30 mm, 23 mm, center: [0, 11.5 mm])
+  }
+  cradle = extrude(cradle_plan, 2.5 mm + body.ring_pcb)
+  sketch ledge_plan on xz(1.5 mm - t) {
+    ledge = circle(r: ro + 0.7 mm, center: [0, 44 mm]) - circle(r: ro - 1 mm, center: [0, 44 mm]) - rect(30 mm, 23 mm, center: [0, 11.5 mm])
+  }
+  ledge = extrude(ledge_plan, 2.5 mm)
+  // 围住 USB 插头，灯线不会被插头碰到
+  sketch sleeve_plan on xz(1.5 mm - t) {
+    sleeve = rect(usb_w + 1.6 mm, usb_h + 1.6 mm, center: [0, usb_z], corner: 3.6 mm)
+  }
+  sleeve = extrude(sleeve_plan, 9 mm)
+  sketch usb_plan on xz(20 mm - t) {
+    plug = rect(usb_w, usb_h, center: [0, usb_z], corner: 2.8 mm)
+  }
+  usb_mouth = cut(usb_plan, depth: 30 mm)
+  // 外口做成斜面，插头容易对准
+  usb_flare = chamfer(edges(plate.start, usb_mouth), 1.2 mm)
+  // 与主体对齐的通透圆窗
+  sketch window_plan on xz(5 mm - t) { window = circle(r: 23.5 mm, center: [0, 44 mm]) - rect(60 mm, 40 mm, center: [0, 12.8 mm]) }
+  window = cut(window_plan, depth: 10 mm)
+  frame out = place(origin: [0, t, 44 mm], z: [0, 1, 0], x: [1, 0, 0])
+  screws = hole(out, at: ring(center: [0, 0], d: body.screw_d, count: 4, start: 45 deg), d: 2.3 mm, countersink_d: 4 mm)
+  frame print_bed = place(plate.start, at: [0, 44 mm])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

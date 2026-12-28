@@ -1,0 +1,9 @@
+.DS_Store
+__pycache__/
+*.app/
+*.bin
+*.elf
+*.ttf
+*.otf
+*.ttc
+/电脑端/语音键/

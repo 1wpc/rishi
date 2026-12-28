@@ -1,0 +1,48 @@
+partdown 3
+part "底盖" {
+  material "PLA"
+  color "#e4e1da"
+  made by print(walls: 3, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+  use body = part("body.part")
+  let h = body.tongue_w / 2
+  let by = body.board_y
+  param thick: length = 2 mm in 1.6..2 mm "厚度"
+  param post_top: length = 22.2 mm in 21.4..23 mm "托柱高度（从桌面算起）"
+  // 与主体底部同形，四周各留 0.25
+  sketch plan on xy {
+    outline = offset(path([h - 14 mm, -70 mm], arc([h, -56 mm], center: [h - 14 mm, -56 mm], way: ccw), line([h, -47 mm]), spline([[h - 1.2 mm, -39 mm], [19.8 mm, -30 mm], [19.2 mm, -20 mm], [20 mm, -9 mm], [22.4 mm, -3 mm], [25 mm, 1 mm]], smooth: start), line([25 mm, 20 mm]), line([-25 mm, 20 mm]), line([-25 mm, 1 mm]), spline([[-22.4 mm, -3 mm], [-20 mm, -9 mm], [-19.2 mm, -20 mm], [-19.8 mm, -30 mm], [1.2 mm - h, -39 mm], [0 - h, -47 mm]], smooth: end), line([0 - h, -56 mm]), arc([14 mm - h, -70 mm], center: [14 mm - h, -56 mm], way: ccw)), -2.25 mm) & rect(80 mm, 80 mm, center: [0, -32.25 mm])
+  }
+  plate = extrude(plan, thick)
+  // 四根托柱顶住板子的铜柱，不用螺丝固定板子
+  sketch posts_plan on xy(1 mm) {
+    front_l = rect(4 mm, 2.7 mm, center: [-10.8 mm, by - 13.95 mm], corner: 0.6 mm)
+    front_r = rect(4 mm, 2.7 mm, center: [10.8 mm, by - 13.95 mm], corner: 0.6 mm)
+    back_l = rect(3.6 mm, 3.6 mm, center: [-10.8 mm, by + 13.1 mm], corner: 0.6 mm)
+    back_r = rect(3.6 mm, 3.6 mm, center: [10.8 mm, by + 13.1 mm], corner: 0.6 mm)
+  }
+  posts = extrude(posts_plan, post_top - 1 mm)
+  // why: 细柱单独立着，打印件一掰就断；每根加两个方向的斜撑，中间留出走线
+  sketch front_web on xz(12.6 mm - by) {
+    fl = polygon([[-12.8 mm, 1 mm], [-4.4 mm, 1 mm], [-8.8 mm, 16 mm], [-12.8 mm, 16 mm]])
+    fr = polygon([[12.8 mm, 1 mm], [4.4 mm, 1 mm], [8.8 mm, 16 mm], [12.8 mm, 16 mm]])
+  }
+  front_webs = extrude(front_web, 2.7 mm)
+  sketch back_web on xz(0 mm - by - 11.3 mm) {
+    bl = polygon([[-12.6 mm, 1 mm], [-5.6 mm, 1 mm], [-9 mm, 16 mm], [-12.6 mm, 16 mm]])
+    br = polygon([[12.6 mm, 1 mm], [5.6 mm, 1 mm], [9 mm, 16 mm], [12.6 mm, 16 mm]])
+  }
+  back_webs = extrude(back_web, 3.6 mm, down: true)
+  sketch brace_l_plan on yz(-12.8 mm) {
+    f = polygon([[by - 13 mm, 1 mm], [by - 13 mm, 17 mm], [by - 15.2 mm, 17 mm], [by - 21.5 mm, 1 mm]])
+    b = polygon([[by + 13 mm, 1 mm], [by + 13 mm, 15 mm], [by + 11.4 mm, 15 mm], [by + 6 mm, 1 mm]])
+  }
+  braces_l = extrude(brace_l_plan, 3.6 mm)
+  braces_r = mirror(braces_l, across: yz)
+  // 根部加圆角，减少应力集中
+  roots = fillet(edges(front_webs + back_webs + braces_l + braces_r + posts, plate.top, concave), 0.4 mm)
+  // M2 沉头自攻螺丝
+  screws = hole(plate.bottom, at: [[18.5 mm, -4 mm], [-18.5 mm, -4 mm], [14.8 mm, 62.4 mm], [-14.8 mm, 62.4 mm]], d: 2.3 mm, countersink_d: 4.2 mm)
+  frame print_bed = place(plate.bottom, at: [0, 0])
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}

@@ -1,0 +1,17 @@
+partdown 3
+part "16 灯圆环" {
+  material "FR4 board" (density: 0.0019 g/mm3)
+  color "#f4f4f0"
+  bought
+  designation "WS2812B 16 灯圆环，外径 68 mm，内径 53 mm，带 20 cm 线"
+  use body = part("body.part")
+  let back = body.disc_t - 4 mm
+  let ri = body.ring_id / 2
+  let ro = body.ring_od / 2
+  sketch pcb_plan on xz(0 - back) { ring = circle(r: ro, center: [0, 44 mm]) - circle(r: ri, center: [0, 44 mm]) }
+  pcb = extrude(pcb_plan, body.ring_pcb)
+  sketch led_plan on xz(body.ring_pcb - back - 0.05 mm) { leds = move(spin(rect(5 mm, 5 mm, center: [(ri + ro) / 2 , 0]), count: 16), by: [0, 44 mm]) }
+  leds = extrude(led_plan, 1.65 mm)
+  color leds "#fff2c8"
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1])
+}
