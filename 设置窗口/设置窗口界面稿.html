@@ -61,7 +61,7 @@ body.app{overflow:hidden}.app #mbar,.app #demo,.app #tl,.app #upd{display:none}.
 <div class="row"><div>日蚀<span class="s" id="o1"></span></div><button class="btn" id="upd">检查更新</button></div>
 <div class="row"><div>Codex<span class="s" id="o2">已连接，请求权限时会来问你</span></div><button class="btn" data-go="5">设置</button></div>
 <div class="row"><div>语音键<span class="s" id="o3"></span></div><button class="btn" data-go="3">试一下</button></div>
-<div class="row" id="tr" hidden><div>还差一步：允许“辅助功能”<span class="s">语音键要靠它按快捷键。在打开的系统设置里，把日蚀的开关打开</span></div><button class="btn" id="tb">去允许</button></div>
+<div class="row" id="tr" hidden><div>还差一步：允许日蚀按快捷键<span class="s">语音键要用。点右边，在打开的列表里把日蚀的开关打开</span></div><button class="btn" id="tb">去允许</button></div>
 <h2>剩余额度</h2><div class="q" id="qh">5 小时<i style="--w:70%"></i><em>70%</em><span>2:14 后重置</span></div><div class="q" id="qw">本周<i style="--w:45%"></i><em>45%</em><span>周一重置</span></div>
 <h2>启动</h2><label class="row"><span>登录时自动打开<span class="s">只在菜单栏显示图标，不弹出窗口</span></span><input type="checkbox" class="sw" id="lg" checked></label></section>
 
@@ -75,6 +75,7 @@ body.app{overflow:hidden}.app #mbar,.app #demo,.app #tl,.app #upd{display:none}.
 <section data-n="按键与语音"><h1>按键与语音</h1><p class="lead">按住银键说话，日蚀会替你按下语音工具的快捷键。声音走电脑的麦克风。</p>
 <div class="ch" id="vs"><label><input type="radio" name="v" value="ime" checked><span>输入法语音<span class="s">比如微信输入法。任何能打字的地方都能用</span></span></label><label><input type="radio" name="v" value="ai"><span>AI 工具自带的语音<span class="s">比如 Codex 的听写。先在 Codex 的设置里指定一个快捷键</span></span></label><label><input type="radio" name="v" value="other"><span>其他软件<span class="s">只要能用快捷键打开语音就行</span></span></label></div>
 <div class="row"><div>快捷键<span class="s" id="kh"></span></div><button id="rec"></button></div>
+<div class="row"><div>系统权限<span class="s" id="ax"></span></div><button class="btn" id="ab">打开系统设置</button></div>
 <div class="row"><div>它的用法</div><div class="seg" id="vm"><button data-m="hold" aria-pressed="true">按住说话</button><button data-m="toggle" aria-pressed="false">按一下开始，再按一下结束</button></div></div>
 <label class="row"><span>松手后自动发送<span class="s">文字出来后替你按回车。识别错了也会发出去，建议先关着</span></span><input type="checkbox" class="sw" id="send"></label>
 <h2>试一下</h2><textarea id="try" aria-label="试说一句" placeholder="点一下这里，按住日蚀的银键说句话"></textarea>
@@ -242,7 +243,7 @@ const cloud=(c,cx,cy,R,t,mode='idle',o={},N=112)=>{
   let L=0,S=0,m=.5;if(f>.55){const g=Math.hypot(gx,gy)||1,nx=gx/g,ny=gy/g,h=f-1;m=.5+.5*(nx*wx+ny*wy);if(h>=0){const rim=Math.exp(-((h/.42)**2)),lit=.5+.5*(nx*lx+ny*ly)/.9;L=.07+rim*(.35+.75*lit)+.12*Math.max(0,ny)*Math.exp(-h*.5);const e1=x+.22*s(2.1*y+sp),e2=y+.22*s(2.4*x-sp*.8),w=s(3.1*e1+sp*.5)+s(3.6*e2-sp*.6+1.5*e1),v2=s(2.6*(e1-e2)+sp*.35);L+=(Math.max(0,1-Math.abs(w)*1.25)**2*.34+Math.max(0,1-Math.abs(w+v2*.9)*2.2)**2*.2)*Math.min(1,h*1.6);m=cl(m*.6+.2+.3*v2);S=Math.max(0,nx*lx+ny*ly)**10*Math.exp(-(((h-.75)/.4)**2))*1.0}else{L=.6*Math.exp(-((h/.045)**2))+.1*Math.exp(h*7)}}
   for(let k=0;k<3;k++)d[p+k]=Math.min(255,((Z[k]+(A[k]-Z[k])*m)*L+255*S)*gain);d[p+3]=255}}
  oc.putImageData(im,0,0);c.save();c.globalCompositeOperation='lighter';c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(off,cx-R*1.3,cy-R*1.3,R*2.6,R*2.6);c.restore()};
-// ---- 像素人（沿用渲染里的素材）----
+// ---- 像素人----
 let man=null;const setMan=i=>man=i;
 const person=(c,t,row,fps)=>{if(!man)return;c.save();c.imageSmoothingEnabled=false;c.drawImage(man,Math.floor(t*fps)%24*48,row*48,48,48,12,8,216,216);c.restore()};
 const pet=(c,t,mode,o={})=>{if(o.pet==='man'&&mode!=='sleep'&&mode!=='err')person(c,t,{idle:0,think:1,act:1,ask:2,done:3}[mode],{idle:8,think:5,act:8,ask:12,done:12}[mode]);else cloud(c,120,mode==='sleep'?176:118,mode==='sleep'?70:92,t,mode,o,o.N)};
@@ -343,12 +344,12 @@ $('bri').oninput=e=>{ST.bri=+e.target.value;save();bri=(e.target.value/100)**1.6
 let ai='Codex 待命';const isOld=()=>R.board&&!(parseFloat(R.fw)>=.3);
 const stat=()=>{const o=D.off,t=(i,x)=>$(i).textContent=x;t('oh',I.error?I.error:o?'没找到日蚀':'日蚀已就绪');t('op',o?'把它插到电脑上。插着还是没反应，换一根能传数据的线试试。':ai+(D.ask?'，按银键同意，按红键拒绝。':'。它需要你时，日蚀会亮起琥珀色。'));
 t('o1',o?'未连接':isOld()?'USB 已连接。固件是旧版，部分设置不会生效':'USB 已连接，固件 '+R.fw);$('upd').disabled=o;$('upd').style.opacity=o?.4:1;
-const c=!R.codex?'这台 Mac 上没找到 Codex':!R.hook?'没有接入':!R.heard?'已接入。请在 Codex 的 设置 > 钩子 里信任日蚀':'已连接，请求权限时会来问你';t('o2',c);t('cs',c);$('cx').checked=!!R.hook;$('tr').hidden=I.trusted;$('lg').checked=APP?I.login:true;
+const c=!R.codex?'这台 Mac 上没找到 Codex':!R.hook?'没有接入':!R.heard?'已接入。请在 Codex 的 设置 > 钩子 里信任日蚀':'已连接，请求权限时会来问你';t('o2',c);t('cs',c);$('cx').checked=!!R.hook;$('tr').hidden=I.trusted;t('ax',I.trusted?'已允许，日蚀可以替你按快捷键':'还没允许，按住银键不会有反应。点右边，在列表里打开日蚀的开关');$('lg').checked=APP?I.login:true;
 t('ms',o?'没找到日蚀':ai);nav.querySelector('b').hidden=!o&&I.trusted;t('d3',o?'插上日蚀':'拔掉日蚀');$('d3').setAttribute('aria-pressed',o);$('d1').disabled=$('d2').disabled=o;$('d1').style.opacity=$('d2').style.opacity=o?.4:1};
 const quo=q=>{const f=(e,v,s)=>{const r=$(e);r.querySelector('i').style.setProperty('--w',(v?v[0]:0)+'%');r.querySelector('em').textContent=v?v[0]+'%':'--';r.querySelector('span').textContent=v?s:'还没读到'};const h=q.hour,w=q.week,m=h?Math.max(0,Math.floor((h[1]-Date.now()/1000)/60)):0,L=Math.floor(m/60)+':'+String(m%60).padStart(2,'0'),dy=w?'周'+'日一二三四五六'[new Date(w[1]*1000).getDay()]:'';f('qh',h,L+' 后重置');f('qw',w,dy+'重置');const a=h||w;if(a){D.q=a[0]/100;CFG.left=L}if(w){D.w=w[0]/100;CFG.day=dy}};
 // 其余设置
 const nt=()=>{ST.night={on:$('n0').checked,from:$('n1').value||'23:00',to:$('n2').value||'08:00'};save()};['n0','n1','n2'].forEach(i=>$(i).onchange=nt);$('low').onchange=e=>{ST.low=+e.target.value;CFG.low=ST.low/100;save()};$('park').onchange=e=>{ST.park=e.target.value==='1';save()};
-$('hi').onchange=e=>{ST.hold.install=e.target.checked;save()};$('hn').onchange=e=>{ST.hold.net=e.target.checked;save()};$('cx').onchange=e=>post({t:'hook',on:e.target.checked});$('lg').onchange=e=>post({t:'login',on:e.target.checked});$('tb').onclick=()=>post({t:'trust'});
+$('hi').onchange=e=>{ST.hold.install=e.target.checked;save()};$('hn').onchange=e=>{ST.hold.net=e.target.checked;save()};$('cx').onchange=e=>post({t:'hook',on:e.target.checked});$('lg').onchange=e=>post({t:'login',on:e.target.checked});$('tb').onclick=$('ab').onclick=()=>post({t:'trust'});
 // 日蚀.app 发来的消息
 const init=x=>{const o=v=>v&&typeof v==='object'&&!Array.isArray(v)?v:{};x=o(x);for(const k in ST)if(typeof x[k]===typeof ST[k])ST[k]=Array.isArray(ST[k])?(Array.isArray(x[k])?x[k]:ST[k]):typeof ST[k]==='object'?{...ST[k],...o(x[k])}:x[k];
  ST.order=['pet',...new Set([...ST.order,...Object.keys(PG)].filter(k=>PG[k]&&k!=='pet'))];ST.order.forEach(k=>pl.append(pl.querySelector(`[data-k=${k}]`)));all('li',pl).forEach(l=>l.querySelector('.sw').checked=l.dataset.k==='pet'||ST.pages.includes(l.dataset.k));
@@ -359,7 +360,7 @@ if(APP)window.rishi=m=>{if(m.ev==='init')init(m.set);
  else if(m.ev==='info'){I=m;stat()}
  else if(m.ev==='state'){const was=JSON.stringify([R.board,R.ai,R.ask]);R=m;D.off=!m.board;quo(m.quota||{});if(was!==JSON.stringify([R.board,R.ai,R.ask])){mirror();if(!R.ask)D.say(D.off?'没连上日蚀，改动会先存着':'改动立刻生效，不用保存');else D.say('在日蚀上按键，或在电脑弹窗里点')}stat()}
  else if(m.ev==='rec'){const r=m.r;if(r.bad){$('kh').textContent='要带上 Control、Option 这类键，或用 F1 到 F12';return}rec=false;if(!r.cancel){KEYS[vs]=r.name;ST.voice[vs]={...ST.voice[vs],key:r.key,flags:r.flags,name:r.name};sv()}vui()}
- else if(m.ev==='nokey')D.say('语音键还没设快捷键，去“按键与语音”里录入');else if(m.ev==='notrust')D.say('语音键要先允许“辅助功能”，在概览页点“去允许”');else if(m.ev==='error')D.say(m.text)};
+ else if(m.ev==='nokey')D.say('语音键还没设快捷键，去“按键与语音”里录入');else if(m.ev==='notrust')D.say('语音键要先允许“辅助功能”，在“按键与语音”页点“打开系统设置”');else if(m.ev==='error')D.say(m.text)};
 $('upd').onclick=e=>{e.target.textContent='已是最新';setTimeout(()=>e.target.textContent='检查更新',2000)};
 $('d1').onclick=()=>{calm();D.setAi('act',now);D.request(false,now)};$('d2').onclick=()=>{calm();if(fin)D.finish(now);else D.say('AI 完成了，你关掉了亮灯')};$('d3').onclick=()=>{calm();D.off=!D.off;D.say(D.off?'没连上日蚀，改动会先存着':'连上了，刚才的改动已生效');stat()};
 const menu=v=>{$('menu').hidden=!v;$('mico').setAttribute('aria-expanded',v)};$('mico').onclick=e=>{e.stopPropagation();menu($('menu').hidden)};document.addEventListener('click',e=>{if(!e.target.closest('#menu'))menu(false)});document.addEventListener('keydown',e=>e.key==='Escape'&&menu(false));$('mo').onclick=()=>{menu(false);$('win').hidden=false;$('win').style.display='';go(0)};$('mx').onclick=()=>menu(false);

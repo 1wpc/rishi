@@ -64,6 +64,17 @@ final class Recorder {
 }
 
 // ---------------- 主体 ----------------
+// 网页铺满整个窗口，会吃掉标题栏的鼠标事件；顶上盖一条透明的，专门用来拖窗口
+final class DragBar: NSView {
+  weak var below: NSView?
+  override func acceptsFirstMouse(for e: NSEvent?) -> Bool { true }
+  override func mouseDown(with e: NSEvent) {
+    guard e.clickCount == 2 else { window?.performDrag(with: e); return }
+    switch UserDefaults.standard.string(forKey: "AppleActionOnDoubleClick") { case "Minimize": window?.performMiniaturize(nil); case "None": break; default: window?.performZoom(nil) }
+  }
+  override func scrollWheel(with e: NSEvent) { below?.scrollWheel(with: e) }
+}
+
 final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigationDelegate, NSWindowDelegate, NSMenuDelegate {
   var win: NSWindow!, web: WKWebView!, item: NSStatusItem!, child: Process?, pipe: FileHandle?, buf = Data(), state: J = [:], set: J = [:], ready = false, trusted = false, quitting = false, error = ""
   let voice = Voice(), rec = Recorder(), res = Bundle.main.resourcePath!; var log: FileHandle?
@@ -106,7 +117,8 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
   func window() {
     let c = WKWebViewConfiguration(); c.userContentController.add(self, name: "rishi"); web = WKWebView(frame: .zero, configuration: c); web.navigationDelegate = self; web.underPageBackgroundColor = .windowBackgroundColor
     win = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1020, height: 700), styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
-    win.title = "日蚀"; win.titleVisibility = .hidden; win.titlebarAppearsTransparent = true; win.isReleasedWhenClosed = false; win.delegate = self; win.contentView = web; win.contentMinSize = NSSize(width: 860, height: 640); win.center(); win.setFrameAutosaveName("设置")
+    win.title = "日蚀"; win.titleVisibility = .hidden; win.titlebarAppearsTransparent = true; win.isReleasedWhenClosed = false; win.delegate = self; let box = NSView(frame: NSRect(x: 0, y: 0, width: 1020, height: 700)), bar = DragBar(frame: NSRect(x: 0, y: 664, width: 1020, height: 36)); bar.below = web
+    web.frame = box.bounds; web.autoresizingMask = [.width, .height]; bar.autoresizingMask = [.width, .minYMargin]; box.addSubview(web); box.addSubview(bar); win.contentView = box; win.contentMinSize = NSSize(width: 860, height: 640); win.center(); win.setFrameAutosaveName("设置")
     web.loadFileURL(URL(fileURLWithPath: res + "/settings.html"), allowingReadAccessTo: URL(fileURLWithPath: res))
   }
   @objc func open() { NSApp.setActivationPolicy(.regular); win.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true) }
@@ -125,7 +137,8 @@ final class App: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavi
     case "page": if let k = d["k"] as? String, k.allSatisfy({ $0.isLetter }) { tell("page " + k) }
     case "hook": tell(d["on"] as? Bool == true ? "hook on" : "hook off")
     case "login": do { d["on"] as? Bool == true ? try SMAppService.mainApp.register() : try SMAppService.mainApp.unregister() } catch { note("登录项设置失败 \(error)") }; info()
-    case "trust": _ = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)
+    case "trust": _ = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: !trusted] as CFDictionary)   // 没允许过时，先让系统把日蚀加进列表
+      NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
     case "rec": if d["on"] as? Bool == true { rec.start { self.js(["ev": "rec", "r": $0]) } } else { rec.stop() }
     case "log": note("页面：\(d["m"] ?? "")")
     default: break
